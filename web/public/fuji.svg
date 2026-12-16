@@ -1,5 +1,47 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 280"><defs><filter id="grain"><feTurbulence baseFrequency=".7" numOctaves="3" stitchTiles="stitch"/></filter><clipPath id="disc"><circle cx="360" cy="93" r="77"/></clipPath></defs>
-<circle cx="360" cy="93" r="77" fill="#e4482b"/><g clip-path="url(#disc)"><rect x="280" width="160" height="180" filter="url(#grain)" opacity=".34"/></g>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 280">
+<style>
+  :root {
+    --paper:#faf9f5; --ink:#252621; --red:#e4482b;
+    --near:#444842; --mid:#82857d; --far:#bcbdb5;
+  }
+  .night { display:none }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --paper:#1b1c1e; --ink:#dedfd9; --red:#ffd9a3;
+      --near:#909ba1; --mid:#687780; --far:#444e55;
+    }
+    .night { display:inline }
+    [fill="#252621"] { fill:var(--ink) }
+    [fill="#faf9f5"] { fill:var(--paper) }
+    [fill="#e4482b"] { fill:var(--red) }
+    [fill="#444842"] { fill:var(--near) }
+    [fill="#82857d"] { fill:var(--mid) }
+    [fill="#bcbdb5"] { fill:var(--far) }
+  }
+</style>
+<defs>
+  <radialGradient id="halo">
+    <stop stop-color="#ffce91" stop-opacity=".28"/>
+    <stop offset="1" stop-color="#ffce91" stop-opacity="0"/>
+  </radialGradient>
+  <path id="star" d="M0-4 1-1 4 0 1 1 0 4-1 1-4 0-1-1Z"/>
+  <pattern id="paper-grain" width="7" height="9" patternUnits="userSpaceOnUse" fill="var(--paper)" opacity=".22">
+    <circle cx="2" cy="3" r=".6"/><circle cx="6" cy="7" r=".45"/>
+  </pattern>
+</defs>
+<g class="night" fill="#ffdda5">
+  <circle cx="360" cy="93" r="94" fill="url(#halo)"/>
+  <use href="#star" x="195" y="52"/><use href="#star" x="465" y="99"/>
+  <use href="#star" x="110" y="61"/><use href="#star" x="264" y="40"/>
+  <path stroke="currentColor" style="color:#ffdda5" stroke-width="2.3" stroke-linecap="round"
+    d="M67 100h0m12-21h0m54-35h0m27 9h0m13-33h0m3 85h0m39-30h0m16-38h0m57 15h0m151-7h0m18 19h0m24 13h0m26 20h0m-8 26h0"/>
+</g>
+<circle cx="360" cy="93" r="77" fill="var(--red)"/>
+<circle cx="360" cy="93" r="77" fill="url(#paper-grain)"/>
+<g class="night" fill="#b77148" opacity=".11">
+  <circle cx="391" cy="64" r="16"/><circle cx="402" cy="82" r="8"/>
+  <circle cx="328" cy="51" r="7"/><circle cx="365" cy="114" r="13"/>
+</g>
 <path fill="#faf9f5" opacity="1" d="M384,73 433,72 521,73 473,74Z"/>
 <path fill="#252621" opacity="0.25" d="M399,75 437,74 506,75 468,75Z"/>
 <path fill="#faf9f5" opacity="1" d="M404,77 428,76 470,77 447,78Z"/>
@@ -767,4 +809,13 @@
 <path fill="#252621" opacity="1" d="M426,218 441,216 468,218 453,219Z"/>
 <path fill="#252621" opacity="1" d="M382,216 399,215 431,216 414,217Z"/>
 <path fill="#252621" opacity="1" d="M418,214 427,213 443,214 434,215Z"/>
+
+
+<!-- A lakeside torii and its reflection -->
+<g transform="translate(397 189)" fill="#df472d">
+  <path d="M-15-20h4l-1 39h-5Zm26 0h4l2 39h-5Z"/>
+  <path d="M-20-12h40v3h-40Zm1-9h38v3h-38Zm17 2h4v8h-4Z"/>
+  <path fill="var(--ink)" d="M-24-26q24 5 48 0l-3 5q-21 2-42 0Zm6 40h7v6h-7Zm29 0h7v6h-7Z"/>
+  <path d="M-23 27h17l-15 1Zm4 4h10l-7 1Zm25-4h18l-12 1Zm5 5h9l-7 1Z"/>
+</g>
 </svg>

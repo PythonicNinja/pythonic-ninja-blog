@@ -15,7 +15,7 @@ function illustration(url: string, tags: string[]) {
 ---
 <section aria-label="Articles">
   <div class="toolbar">
-    {tag ? <h1>{labels.get(tag)}</h1> : <h2>Latest posts</h2>}
+    {tag ? <h1>{labels.get(tag)}</h1> : <h2>Latest posts <sup>{entries.length}</sup></h2>}
     <div class="filters">
       <label class="search">
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
@@ -31,9 +31,18 @@ function illustration(url: string, tags: string[]) {
         </select>
         <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="m3 6 5 5 5-5"/></svg>
       </label>}
+      <button id="density" aria-label="Compact view" title="Compact view" aria-pressed="false" aria-controls="post-list">
+        <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+          <path class="compact-icon" d="M2 5h2m3 0h11M2 10h2m3 0h11M2 15h2m3 0h11"/>
+          <path class="detail-icon" d="M2 3h5v5H2zm0 9h5v5H2zM10 4h8m-8 3h5m-5 6h8m-8 3h5"/>
+        </svg>
+      </button>
     </div>
   </div>
-  <div id="results" role="status"></div>
+  <div class="feedback">
+    <span id="results" role="status"></span>
+    <button id="reset" hidden>Clear filters</button>
+  </div>
   <div id="post-list">
     {entries.map(post => (
       <article class="entry" data-tags={JSON.stringify(post.tags.map(t => t.toLowerCase()))} data-search={post.searchText}>
@@ -51,7 +60,6 @@ function illustration(url: string, tags: string[]) {
       </article>
     ))}
   </div>
-  <button id="reset" hidden>Clear filters</button>
 </section>
 <script>
   const search = document.querySelector<HTMLInputElement>('#post-search')!;
@@ -62,6 +70,20 @@ function illustration(url: string, tags: string[]) {
     row, tags: JSON.parse(row.dataset.tags!), title: row.querySelector('h3 a')!,
     text: row.querySelector('h3 a')!.textContent || ''
   }));
+
+  const list = document.querySelector('#post-list')!;
+  const density = document.querySelector<HTMLButtonElement>('#density')!;
+  function setCompact(compact: boolean) {
+    list.classList.toggle('compact', compact);
+    density.setAttribute('aria-pressed', String(compact));
+    density.title = compact ? 'Show illustrations and summaries' : 'Compact view';
+  }
+  try { setCompact(localStorage.getItem('compact') === 'true'); } catch {}
+  density.addEventListener('click', () => {
+    const compact = !list.classList.contains('compact');
+    setCompact(compact);
+    try { localStorage.setItem('compact', String(compact)); } catch {}
+  });
 
   function filter() {
     const query = search.value.trim().toLowerCase();
@@ -77,12 +99,28 @@ function illustration(url: string, tags: string[]) {
         title.replaceChildren(text.slice(0, start), mark, text.slice(start + query.length));
       } else title.textContent = text;
     }
-    reset.hidden = count > 0;
+    reset.hidden = !query && !topic?.value;
+    const url = new URL(location.href);
+    if (query) url.searchParams.set('q', search.value.trim());
+    else url.searchParams.delete('q');
+    if (topic?.value) url.searchParams.set('topic', topic.value);
+    else url.searchParams.delete('topic');
+    if (url.href !== location.href) history.replaceState(history.state, '', url);
     results.textContent = query || topic?.value ? (count ? count + (count === 1 ? ' post' : ' posts') : 'No matching posts') : '';
   }
   search.addEventListener('input', filter);
   topic?.addEventListener('change', filter);
-  window.addEventListener('pageshow', filter);
+  function restore() {
+    const params = new URLSearchParams(location.search);
+    search.value = params.get('q') || '';
+    if (topic) {
+      topic.value = params.get('topic') || '';
+      if (topic.selectedIndex < 0) topic.value = '';
+    }
+    filter();
+  }
+  restore();
+  window.addEventListener('pageshow', event => { if (event.persisted) restore(); });
   reset.addEventListener('click', () => {
     search.value = '';
     if (topic) topic.value = '';

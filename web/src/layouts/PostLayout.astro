@@ -1,4 +1,6 @@
 ---
+import Contents from '../components/Contents.astro';
+import { estimateMinutes } from '../lib/post-utils.js';
 import BaseLayout from './BaseLayout.astro';
 import FoodForThought from "../components/FoodForThought.astro";
 import RelatedPosts from "../components/RelatedPosts.astro";
@@ -11,6 +13,7 @@ const description = (Astro.props && Astro.props.description) ?? summary;
 const date = (Astro.props && Astro.props.date) ?? fm.date;
 const tags = (Astro.props && Astro.props.tags) ?? fm.tags ?? [];
 const image = fm.image;
+const minutes = Astro.props.rawContent ? estimateMinutes(Astro.props.rawContent()) : null;
 const hasTags = Array.isArray(tags) && tags.length > 0;
 const hasDate = Boolean(date);
 const dateText = hasDate ? date.split("T")[0] : null;
@@ -57,13 +60,15 @@ const publishedDate = date ? new Date(date).toISOString() : null;
       <h1 class="post-title">{title}</h1>
       {(hasDate || hasTags) ? (
         <div class="meta">
-          {hasDate && <time>{dateText}</time>}
+          {hasDate && <time datetime={dateText}>{new Date(dateText).toLocaleDateString('en-US', {month:'short', day:'numeric', year:'numeric', timeZone:'UTC'})}</time>}
+          {minutes && <span>{minutes} min read</span>}
           {hasTags && tags.map((tag: string) => (
             <a href={'/tags/' + encodeURIComponent(tag.toLowerCase()) + '/'}>{tag}</a>
           ))}
         </div>
       ) : null}
     </header>
+    <Contents headings={Astro.props.headings || []} />
     <slot />
   </article>
 

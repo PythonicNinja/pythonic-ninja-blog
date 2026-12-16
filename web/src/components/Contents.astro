@@ -1,0 +1,71 @@
+---
+type Heading = { depth: number; slug: string; text: string };
+const { headings } = Astro.props as { headings: Heading[] };
+const sections = headings.filter(({depth, text}) => depth <= 2 && /[\p{L}\p{N}]/u.test(text));
+const nested = sections.some(section => section.depth === 1);
+---
+{sections.length >= 3 && (
+  <aside class="contents">
+    <details>
+      <summary>On this page</summary>
+      <nav aria-label="Article sections">
+        {sections.map(section => <a class:list={{ nested: nested && section.depth === 2 }} href={'#' + section.slug}>
+          {section.text.replace(/^[^\p{L}\p{N}]+/u, '')}
+        </a>)}
+        <a href="#content">Back to top ↑</a>
+      </nav>
+    </details>
+  </aside>
+)}
+<script>
+  const disclosure = document.querySelector<HTMLDetailsElement>('.contents details');
+  if (disclosure) {
+    const wide = matchMedia('(min-width: 1200px)');
+    const resize = () => { disclosure.open = wide.matches; };
+    resize();
+    wide.addEventListener('change', resize);
+    const links = Array.from(disclosure.querySelectorAll('nav a'));
+    const sections = links.slice(0, -1).map(link => document.getElementById(decodeURIComponent(link.hash.slice(1))));
+    function highlight() {
+      const current = sections.findLastIndex(section => section && section.getBoundingClientRect().top <= innerHeight * 0.3 + 1);
+      links.forEach((link, index) => {
+        if (index === current) link.setAttribute('aria-current', 'location');
+        else link.removeAttribute('aria-current');
+      });
+    }
+    let observer: IntersectionObserver;
+    function observeSections() {
+      observer?.disconnect();
+      observer = new IntersectionObserver(highlight, {rootMargin: `0px 0px -${Math.round(innerHeight * 0.7)}px 0px`});
+      sections.forEach(section => { if (section) observer.observe(section); });
+    }
+    observeSections();
+    window.addEventListener('resize', observeSections);
+    window.addEventListener('hashchange', highlight);
+  }
+</script>
+
+<style>
+  .contents { font: 15px/1.45 var(--font-normal); color: var(--muted); margin: 20px 0 }
+  summary { color: var(--ink); font-weight: 500 }
+  nav { display: grid; margin-top: 12px; border-left: 1px solid var(--line) }
+  nav a {
+    padding: 7px 0 7px 14px;
+    margin-left: -1px;
+    text-decoration: none;
+    border-left: 2px solid transparent;
+  }
+  nav a.nested { padding-left: 26px; font-size: .95em }
+  nav a[aria-current] { border-color: var(--accent); color: var(--ink) }
+  nav a:last-child { margin-top: 10px }
+  @media (min-width: 1200px) {
+    .contents {
+      position: absolute;
+      inset: 0 auto 0 calc(100% + 40px);
+      width: min(185px, 50vw - 430px);
+      font-size: 13px;
+      margin: 0;
+    }
+    details { position: sticky; top: 40px; max-height: calc(100dvh - 80px); overflow: auto }
+  }
+</style>
