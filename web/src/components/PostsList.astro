@@ -1,338 +1,103 @@
 ---
-// Load posts once for both index and blog pages
-const modules = import.meta.glob('../pages/blog/*.md', {eager: true}) as Record<string, any>;
-const rawModules = import.meta.glob('../pages/blog/*.md', {query: '?raw', import: 'default', eager: true}) as Record<string, string>;
-
-function extractBody(md: string): string {
-    // strip frontmatter
-    if (md.startsWith('---')) {
-        const end = md.indexOf('\n---', 3);
-        if (end !== -1) md = md.slice(end + 4);
-    }
-    return md.trim();
+import { posts, allTags, postsByTag } from '../lib/posts';
+const { tag } = Astro.props;
+const entries = tag ? postsByTag(tag) : posts;
+const labels = new Map(posts.flatMap(post => post.tags.map(tag => [tag.toLowerCase(), tag] as const)));
+const dateFormat = new Intl.DateTimeFormat('en-US', { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' });
+function illustration(url: string, tags: string[]) {
+  if (url.includes('three-layers')) return 'layers';
+  if (url.includes('local-models')) return 'chip';
+  if (url.includes('outsource')) return 'lens';
+  if (url.includes('triangle')) return 'triangle';
+  if (tags.some(t => t.toLowerCase() === 'ai')) return 'orbit';
+  return tags.includes('python') ? 'layers' : 'terminal';
 }
-
-function toPlainText(text: string): string {
-    const plain = text
-        .replace(/```[\s\S]*?```/g, '')
-        .replace(/`[^`]*`/g, '')
-        .replace(/\!\[[^\]]*\]\([^\)]*\)/g, '')
-        .replace(/\[([^\]]*)\]\([^\)]*\)/g, '$1')
-        .replace(/[#>*_>-]/g, '')
-        .replace(/\s+/g, ' ')
-        .trim();
-    return plain;
-}
-
-function summarize(text: string): string {
-    const plain = toPlainText(text);
-    const sentences = plain.split(/(?<=[.!?])\s+/).slice(0, 2).join(' ');
-    return sentences.slice(0, 220);
-}
-
-function estimateMinutes(text: string): number {
-    const words = text.split(/\s+/).filter(Boolean).length;
-    return Math.max(1, Math.ceil(words / 220));
-}
-
-const posts = Object.values(modules)
-    .map((m) => {
-        const url = (m as any).url as string;
-        const frontmatter = (m as any).frontmatter as any;
-        const raw = m.rawContent();
-        const body = extractBody(raw);
-        const summary = frontmatter.summary || summarize(body);
-        const minutes = estimateMinutes(body);
-        const searchText = [
-            String(frontmatter.title || '').toLowerCase(),
-            (frontmatter.tags || []).join(' ').toLowerCase(),
-            toPlainText(body).toLowerCase()
-        ]
-            .join(' ')
-            .toLowerCase()
-            .slice(0, 12000);
-        return {url, frontmatter, summary, minutes, searchText};
-    })
-    .filter((p) => p.frontmatter && p.frontmatter.title)
-    .sort((a, b) => new Date(b.frontmatter.date).getTime() - new Date(a.frontmatter.date).getTime());
 ---
-
-<div class="filters-and-search">
-  <div class="post-search">
-    <label for="post-search" class="sr-only">Search posts</label>
-    <input id="post-search" type="search" placeholder="Search posts... (Press / to focus)" autocomplete="off"/>
+<section aria-label="Articles">
+  <div class="toolbar">
+    {tag ? <h1>{labels.get(tag)}</h1> : <h2>Latest posts</h2>}
+    <div class="filters">
+      <label class="search">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/>
+        </svg>
+        <input type="search" aria-label="Search posts" placeholder="Search posts" id="post-search" autocomplete="off" />
+        <kbd>/</kbd>
+      </label>
+      {!tag && <label class="topics">
+        <select id="topic" aria-label="Filter by topic">
+          <option value="">All topics</option>
+          {allTags().map(topic => <option value={topic}>{labels.get(topic)}</option>)}
+        </select>
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="m3 6 5 5 5-5"/></svg>
+      </label>}
+    </div>
   </div>
-
-  <div class="post-filters" id="filters">
-    <button class="pill active" data-view="latest">Latest</button>
-    <button class="pill" data-tag="ai">AI</button>
-    <button class="pill" data-tag="python">Python</button>
-    <button class="pill" data-tag="devops">DevOps</button>
-  </div>
-</div>
-
-<section class="post-list" id="post-list">
-    {posts.map(({url, frontmatter, summary, minutes, searchText}) => {
-      const tags = frontmatter.tags || [];
-      return (
-        <a 
-          href={url} 
-          class="post-card"
-          data-tags={tags.map((t: any) => String(t).toLowerCase()).join(' ')}
-          data-date={new Date(frontmatter.date).getTime()} 
-          data-search={searchText}
-        >
-          <div class="post-title" data-title={frontmatter.title}>{frontmatter.title}</div>
-          <div class="post-meta">
-            <time>{String(frontmatter.date).split('T')[0]}</time>
-            {tags.length > 0 && (
-              <Fragment>
-                <span> · </span>
-                {tags.map((tag: string, idx: number) => {
-                  const tagLower = String(tag).toLowerCase();
-                  return (
-                    <Fragment>
-                      {idx > 0 && <span>, </span>}
-                      <span
-                        class="tag-link-inline"
-                        data-tag-url={`/tags/${encodeURIComponent(tagLower)}/`}
-                        role="link"
-                        tabindex="0"
-                      >
-                        {tag}
-                      </span>
-                    </Fragment>
-                  );
-                })}
-              </Fragment>
-            )}
-            <span> · {minutes} min read</span>
+  <div id="results" role="status"></div>
+  <div id="post-list">
+    {entries.map(post => (
+      <article class="entry" data-tags={JSON.stringify(post.tags.map(t => t.toLowerCase()))} data-search={post.searchText}>
+        <img src={'/art/' + illustration(post.url, post.tags) + '.svg'} width="180" height="120" alt="" />
+        <div>
+          <div class="meta">
+            <time datetime={post.date}>{dateFormat.format(new Date(post.date))}</time>
+            <span>{post.minutes} min read</span>
+            {post.tags.slice(0, 2).map(t => <a href={'/tags/' + encodeURIComponent(t.toLowerCase()) + '/'}>{t}</a>)}
           </div>
-          {summary && <p class="post-summary">{summary}</p>}
-        </a>
-      );
-    })}
+          <h3><a href={post.url}>{post.title}</a></h3>
+          <p>{post.subtitle || post.summary}</p>
+        </div>
+        <svg class="arrow" width="24" height="24" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.6" fill="none" aria-hidden="true"><path d="M3 12h17m-7-7 7 7-7 7"/></svg>
+      </article>
+    ))}
+  </div>
+  <button id="reset" hidden>Clear filters</button>
 </section>
 <script>
-    const list = document.getElementById('post-list');
-    const items = Array.from(list?.children || []);
-    const pills = Array.from(document.querySelectorAll('#filters .pill'));
-    const searchInput = document.getElementById('post-search');
-    const postCount = document.getElementById('post-count');
+  const search = document.querySelector<HTMLInputElement>('#post-search')!;
+  const topic = document.querySelector<HTMLSelectElement>('#topic');
+  const results = document.querySelector('#results')!;
+  const reset = document.querySelector<HTMLButtonElement>('#reset')!;
+  const entries = Array.from(document.querySelectorAll<HTMLElement>('.entry')).map(row => ({
+    row, tags: JSON.parse(row.dataset.tags!), title: row.querySelector('h3 a')!,
+    text: row.querySelector('h3 a')!.textContent || ''
+  }));
 
-    function setActive(el) {
-        pills.forEach(p => p.classList.toggle('active', p === el));
+  function filter() {
+    const query = search.value.trim().toLowerCase();
+    let count = 0;
+    for (const {row, tags, title, text} of entries) {
+      row.hidden = !!(topic?.value && !tags.includes(topic.value)) || !row.dataset.search!.includes(query);
+      if (row.hidden) continue;
+      count++;
+      const start = text.toLowerCase().indexOf(query);
+      if (query && start >= 0) {
+        const mark = document.createElement('mark');
+        mark.textContent = text.slice(start, start + query.length);
+        title.replaceChildren(text.slice(0, start), mark, text.slice(start + query.length));
+      } else title.textContent = text;
     }
-
-    function apply(view, tag, query) {
-        let filtered = items;
-        if (tag) {
-            filtered = items.filter((el) => {
-                const tags = (el.getAttribute('data-tags') || '').split(' ');
-                return tags.includes(tag);
-            });
-        }
-        if (query && query.length > 0) {
-            const q = query.toLowerCase();
-            filtered = filtered.filter((el) => {
-                const text = el.getAttribute('data-search') || '';
-                return text.includes(q);
-            });
-        }
-        if (view === 'popular') {
-            filtered.sort((a, b) => {
-                const at = (a.getAttribute('data-tags') || '').split(' ').filter(Boolean).length;
-                const bt = (b.getAttribute('data-tags') || '').split(' ').filter(Boolean).length;
-                if (bt !== at) return bt - at;
-                return Number(b.getAttribute('data-date')) - Number(a.getAttribute('data-date'));
-            });
-        } else {
-            filtered.sort((a, b) => Number(b.getAttribute('data-date')) - Number(a.getAttribute('data-date')));
-        }
-        list.innerHTML = '';
-        
-        // Highlight search terms in filtered results
-        filtered.forEach(el => {
-            const cloned = el.cloneNode(true) as HTMLElement;
-            if (query && query.length > 0) {
-                highlightSearchTerms(cloned, query);
-            }
-            list.appendChild(cloned);
-        });
-        
-        if (postCount) {
-            postCount.textContent = `${filtered.length} ${filtered.length === 1 ? 'post' : 'posts'}`;
-        }
+    reset.hidden = count > 0;
+    results.textContent = query || topic?.value ? (count ? count + (count === 1 ? ' post' : ' posts') : 'No matching posts') : '';
+  }
+  search.addEventListener('input', filter);
+  topic?.addEventListener('change', filter);
+  window.addEventListener('pageshow', filter);
+  reset.addEventListener('click', () => {
+    search.value = '';
+    if (topic) topic.value = '';
+    filter();
+    search.focus();
+  });
+  document.addEventListener('keydown', e => {
+    if (document.querySelector('dialog[open]')) return;
+    if (e.key === '/' && e.target !== search && !e.ctrlKey && !e.metaKey && !e.altKey) {
+      e.preventDefault();
+      search.focus();
+    } else if (e.key === 'Escape' && e.target === search) {
+      search.value = '';
+      filter();
+      search.blur();
     }
-
-    function highlightSearchTerms(element: HTMLElement, query: string) {
-        const terms = query.toLowerCase().split(/\s+/).filter(t => t.length > 0);
-        const titleEl = element.querySelector('.post-title');
-        if (titleEl && terms.length > 0) {
-            const originalText = titleEl.textContent || '';
-            let highlighted = originalText;
-            terms.forEach(term => {
-                const regex = new RegExp(`(${term.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')})`, 'gi');
-                highlighted = highlighted.replace(regex, '<mark>$1</mark>');
-            });
-            titleEl.innerHTML = highlighted;
-        }
-    }
-
-    document.getElementById('filters')?.addEventListener('click', (e) => {
-        const target = (e.target as HTMLElement).closest('.pill') as HTMLElement | null;
-        if (!target) return;
-        setActive(target);
-        const tag = target.getAttribute('data-tag');
-        const view = target.getAttribute('data-view') || 'latest';
-        apply(view, tag || '', (searchInput as HTMLInputElement | null)?.value || '');
-    });
-    searchInput?.addEventListener('input', (e) => {
-        const query = (e.target as HTMLInputElement).value || '';
-        const active = document.querySelector('#filters .pill.active') as HTMLElement | null;
-        const tag = active?.getAttribute('data-tag') || '';
-        const view = active?.getAttribute('data-view') || 'latest';
-        apply(view, tag, query);
-    });
-
-    // Keyboard shortcuts
-    document.addEventListener('keydown', (e) => {
-        // Press / to focus search (but not when typing in input)
-        if (e.key === '/' && e.target !== searchInput && !(e.target as HTMLElement).isContentEditable) {
-            e.preventDefault();
-            searchInput?.focus();
-        }
-        // Press Esc to clear search
-        if (e.key === 'Escape' && e.target === searchInput) {
-            (searchInput as HTMLInputElement).value = '';
-            const active = document.querySelector('#filters .pill.active') as HTMLElement | null;
-            const tag = active?.getAttribute('data-tag') || '';
-            const view = active?.getAttribute('data-view') || 'latest';
-            apply(view, tag, '');
-            searchInput?.blur();
-        }
-    });
-
-    // Handle tag link clicks and prevent post card navigation
-    document.addEventListener('click', (e) => {
-      const target = e.target as HTMLElement;
-      const tagLink = target.closest('.tag-link-inline');
-      if (tagLink) {
-        e.stopPropagation();
-        e.preventDefault();
-        const url = tagLink.getAttribute('data-tag-url');
-        if (url) {
-          window.location.href = url;
-        }
-      }
-    }, true);
-
-    // Handle keyboard navigation on tag links
-    document.addEventListener('keydown', (e) => {
-      const target = e.target as HTMLElement;
-      if (target.classList.contains('tag-link-inline') && (e.key === 'Enter' || e.key === ' ')) {
-        e.stopPropagation();
-        e.preventDefault();
-        const url = target.getAttribute('data-tag-url');
-        if (url) {
-          window.location.href = url;
-        }
-      }
-    }, true);
-
-    // initialize count
-    apply('latest', '', '');
+  });
 </script>
-
-
-<style>
-  .filters-and-search {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    margin-top: 1rem;
-  }
-
-  @media screen and (max-width: 768px) {
-    .filters-and-search {
-      flex-direction: column;
-    }
-  }
-
-  .post-search {
-    display: flex;
-    flex: 1;
-    gap: 10px;
-    align-items: center;
-    flex-wrap: wrap;
-    width: 100%;
-  }
-
-  .post-search input[type="search"] {
-    font-family: var(--font-fancy);
-    flex: 1 1 280px;
-    max-width: 520px;
-    padding: 10px 16px;
-    border: 1px solid var(--border-color);
-    border-radius: 999px;
-    background: var(--bg);
-    color: var(--ink);
-    font-size: 16px;
-    margin-bottom: 1rem;
-    transition: border-color 0.2s, box-shadow 0.2s;
-  }
-
-  .post-search input[type="search"]:focus {
-    outline: none;
-    border-color: var(--accent);
-    box-shadow: 0 0 0 3px color-mix(in oklab, var(--accent) 18%, transparent);
-  }
-
-  .post-search input[type="search"]::placeholder {
-    color: var(--muted);
-  }
-
-  .sr-only {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    padding: 0;
-    margin: -1px;
-    overflow: hidden;
-    clip: rect(0, 0, 0, 0);
-    white-space: nowrap;
-    border: 0;
-  }
-
-  #post-count {
-    color: var(--text-muted, #666);
-    font-size: 0.95em;
-  }
-
-  .tag-link-inline {
-    color: var(--accent);
-    text-decoration: none;
-    transition: text-decoration 0.2s;
-    cursor: pointer;
-  }
-
-  .tag-link-inline:hover {
-    text-decoration: underline;
-  }
-
-  .tag-link-inline:focus {
-    outline: 2px solid var(--accent);
-    outline-offset: 2px;
-  }
-
-  mark {
-    background: rgba(255, 255, 0, 0.3);
-    color: inherit;
-    padding: 0 2px;
-    border-radius: 2px;
-  }
-
-  :root[data-theme='dark'] mark {
-    background: rgba(255, 255, 0, 0.2);
-  }
-</style>

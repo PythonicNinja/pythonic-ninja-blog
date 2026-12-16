@@ -1,4 +1,5 @@
 ---
+import QuickNav from "../components/QuickNav.astro";
 const { 
   title = 'Pythonic Ninja', 
   description = 'Tech & AI - serene speed',
@@ -37,21 +38,15 @@ const siteName = 'Pythonic Ninja';
     <meta name="twitter:description" content={description} />
     <meta name="twitter:image" content={image} />
     
-    {/* Favicon */}
-    <link rel="shortcut icon" href="https://avatars0.githubusercontent.com/u/1098417?s=460&v=4">
-    
-    {/* Fonts */}
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Cormorant+Garamond:wght@400;500;600&display=swap" />
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Cormorant+Garamond:wght@400;500;600&display=swap" media="print" onload="this.media='all'" />
-    <noscript>
-      <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Cormorant+Garamond:wght@400;500;600&display=swap" />
-    </noscript>
-    
-    {/* Styles */}
-    <link rel="stylesheet" href={`/styles/global.css?v=${Date.now()}`} />
-    
+    <link rel="icon" href="https://avatars0.githubusercontent.com/u/1098417?s=460&v=4" />
+    <link rel="alternate" type="application/rss+xml" href="/rss.xml" title="Pythonic Ninja" />
+    <script is:inline>
+      try {
+        document.documentElement.dataset.theme = localStorage.getItem('theme') || 'light';
+      } catch {}
+    </script>
+    <link rel="stylesheet" href="/styles/global.css" />
+
     {/* Structured Data */}
     <script type="application/ld+json" set:html={JSON.stringify({
       "@context": "https://schema.org",
@@ -65,22 +60,33 @@ const siteName = 'Pythonic Ninja';
     })} />
   </head>
   <body>
+    <a class="skip" href="#content">Skip to content</a>
     <header class="site-header">
       <a href="/" class="brand">
-        <img src="https://avatars0.githubusercontent.com/u/1098417?s=460&v=4" alt={title} />
-        Pythonic&nbsp;Ninja
+        <img src="https://avatars0.githubusercontent.com/u/1098417?s=460&v=4" width="40" height="40" alt="" />
+        Pythonic Ninja
       </a>
-      <nav class="nav">
+      <nav aria-label="Main">
+        {['Writing', 'Projects', 'About'].map(label => {
+          const href = label === 'Writing' ? '/' : '/' + label.toLowerCase() + '/';
+          const active = href === '/' ? /^\/(blog|tags|$)/.test(Astro.url.pathname) : Astro.url.pathname.startsWith(href.slice(0,-1));
+          return <a href={href} aria-current={active ? 'page' : undefined}>{label}</a>;
+        })}
+      </nav>
+      <div class="tools">
+        <QuickNav />
         <a href="https://github.com/PythonicNinja" class="icon-btn" target="_blank" rel="noopener noreferrer" aria-label="GitHub">
           <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="18" height="18" class="icon"><path fill="currentColor" d="M12 .5a11.5 11.5 0 0 0-3.64 22.42c.58.11.8-.25.8-.56v-1.98c-3.26.71-3.95-1.4-3.95-1.4-.53-1.35-1.3-1.71-1.3-1.71-1.06-.72.08-.71.08-.71 1.17.08 1.78 1.2 1.78 1.2 1.04 1.78 2.72 1.26 3.38.96.11-.76.41-1.26.74-1.55-2.6-.3-5.33-1.3-5.33-5.77 0-1.28.46-2.33 1.2-3.15-.12-.3-.52-1.52.11-3.16 0 0 .98-.32 3.2 1.2.94-.26 1.95-.39 2.96-.4 1.01 0 2.02.14 2.96.4 2.22-1.52 3.2-1.2 3.2-1.2.63 1.64.23 2.86.11 3.16.75.82 1.2 1.87 1.2 3.15 0 4.48-2.74 5.46-5.35 5.76.42.36.79 1.07.79 2.17v3.22c0 .31.21.68.8.56A11.5 11.5 0 0 0 12 .5Z"/></svg>
         </a>
-        <a href="https://www.linkedin.com/in/wojtek-nowak-78639a196/" class="icon-btn" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn">
-          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="18" height="18" class="icon"><path fill="currentColor" d="M4.98 3.5C4.98 4.88 3.86 6 2.5 6S0 4.88 0 3.5 1.12 1 2.5 1 4.98 2.12 4.98 3.5zM.5 8h4V24h-4V8zM8 8h3.8v2.2h.05c.53-1 1.83-2.2 3.77-2.2 4.03 0 4.78 2.65 4.78 6.1V24h-4v-7.1c0-1.7-.03-3.88-2.36-3.88-2.36 0-2.72 1.84-2.72 3.76V24H8V8z"/></svg>
-        </a>
-        <button id="theme-toggle" class="theme-toggle" aria-label="Toggle theme">☾</button>
-      </nav>
+        <button id="theme-toggle" aria-label="Toggle dark mode">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true">
+            <path class="moon" d="M21 14A9 9 0 0 1 10 3a9 9 0 1 0 11 11Z"/>
+            <g class="sun"><circle cx="12" cy="12" r="4"/><path d="M12 1v4m0 14v4M1 12h4m14 0h4M4 4l3 3m10 10 3 3M4 20l3-3M17 7l3-3"/></g>
+          </svg>
+        </button>
+      </div>
     </header>
-    <main class="container">
+    <main id="content" class:list={{reading: type === 'article'}}>
       <slot />
     </main>
     <footer class="footer">
@@ -100,13 +106,14 @@ const siteName = 'Pythonic Ninja';
         else if (value === 'light') { root.setAttribute('data-theme','light'); }
         else { root.removeAttribute('data-theme'); }
       }
-      // Initialize from storage
-      try { applyTheme(localStorage.getItem(storageKey)); } catch {}
+      const toggle = document.getElementById('theme-toggle');
+      toggle?.setAttribute('aria-pressed', String(root.dataset.theme === 'dark'));
       // Toggle handler
       document.getElementById('theme-toggle')?.addEventListener('click', () => {
         const current = root.getAttribute('data-theme');
         const next = current === 'dark' ? 'light' : 'dark';
         applyTheme(next);
+        toggle?.setAttribute('aria-pressed', String(next === 'dark'));
         try { localStorage.setItem(storageKey, next); } catch {}
       });
 
@@ -146,7 +153,7 @@ const siteName = 'Pythonic Ninja';
       }
     </script>
     <script>
-      import '../scripts/mermaid-init.js';
+      if (document.querySelector('pre[data-language=mermaid]')) import('../scripts/mermaid-init.js');
     </script>
   </body>
 </html>

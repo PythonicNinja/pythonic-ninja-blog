@@ -9,7 +9,7 @@ const allPosts = Object.values(modules)
     const frontmatter = (m as any).frontmatter as any;
     return { url, frontmatter };
   })
-  .filter((p) => p.frontmatter && p.frontmatter.title && p.url !== currentPost.url);
+  .filter((p) => p.frontmatter && p.frontmatter.title && p.url.replace(/\/$/, '') !== currentPost.url.replace(/\/$/, ''));
 
 // Find related posts by matching tags
 const currentTags = (currentPost.frontmatter.tags || []).map((t: string) => String(t).toLowerCase());
@@ -48,7 +48,7 @@ if (relatedPosts.length === 0) {
               <time>{String(frontmatter.date).split('T')[0]}</time>
             )}
             {frontmatter.tags && frontmatter.tags.length > 0 && (
-              <span> ? {frontmatter.tags.slice(0, 2).join(', ')}</span>
+              <span> · {frontmatter.tags.slice(0, 2).join(', ')}</span>
             )}
           </div>
         </a>
@@ -71,35 +71,11 @@ if (relatedPosts.length === 0) {
     color: var(--ink);
   }
 
-  .related-posts-list {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
-    gap: 1.5rem;
-  }
-
   .related-post-card {
     display: block;
-    padding: 1.25rem;
-    border: 1px solid var(--line);
-    border-radius: 8px;
-    transition: transform 0.2s, box-shadow 0.2s;
-    background: var(--bg);
+    padding: 16px 0;
+    border-bottom: 1px solid var(--line);
   }
-
-  .related-post-card:hover {
-    transform: translateY(-2px);
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
-  }
-
-  .related-post-title {
-    font-family: var(--font-fancy);
-    font-size: 1.1rem;
-    margin: 0 0 0.5rem 0;
-    color: var(--ink);
-  }
-
-  .related-post-meta {
-    font-size: 0.875rem;
-    color: var(--muted);
-  }
+  .related-post-title { font-size: 24px }
+  .related-post-meta { margin-top: 6px; font-size: 14px; color: var(--muted) }
 </style>

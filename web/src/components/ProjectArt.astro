@@ -1,0 +1,106 @@
+---
+const { name } = Astro.props;
+const hatch = 'url(#hatch-' + name + ')';
+const bars = Array.from({ length: 49 }, (_, i) => i - 24);
+---
+<div aria-hidden="true">
+  <svg viewBox="-180 -85 360 170" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round">
+    <defs>
+      <pattern id={'hatch-' + name} width="4" height="4" patternUnits="userSpaceOnUse" patternTransform="rotate(35)">
+        <path d="M0 0V4" stroke-width="1.6"/>
+      </pattern>
+    </defs>
+    {name === 'compute' && <>
+      {[1,-1].map(side => <g transform={'scale(' + side + ' 1)'}>
+        <path d="M30-26l47-24h47M47-17l35-17h24l20-10M54-6l27-13h60M45 6h56l23 12h26M31 19l46 23h39l20 10M13 25l59 30h25" stroke-width="1.2"/>
+        <g fill="var(--spot)">
+          <circle cx="124" cy="-50" r="4"/><circle cx="141" cy="-19" r="4"/>
+          <circle cx="101" cy="6" r="4"/><circle cx="116" cy="42" r="4"/>
+        </g>
+      </g>)}
+      <path d="M-70 2v10L0 48l70-36V2" fill={hatch}/>
+      <path d="M0 38v10m0-86L-70 2 0 38 70 2Z" fill="var(--paper)"/>
+      <path d="M-52-12V1L0 28 52 1v-13" fill="currentColor"/>
+      <path d="M-52-12 0-39 52-12 0 15Z" fill="var(--spot)"/>
+      <path d="M-19-12 0-22 19-12 0-2Z" fill="var(--paper)"/>
+    </>}
+    {name === 'calc' && <>
+      <path d="M-148 48H148M0-62V56" stroke-dasharray="3 5"/>
+      {bars.map(i => {
+        const height = 108 * Math.exp(-((i/10)**2));
+        return <rect x={i*5-2} y={48-height} width="4" height={height} fill={Math.abs(i)<7?'var(--spot)':'currentColor'} stroke="none"/>;
+      })}
+      <path d="M-143 48C-36 48-49-60 0-60S36 48 143 48" stroke-width="2.5"/>
+      <path d="M-34-46v106M34-46v106" stroke-dasharray="3 4"/>
+      <g fill="var(--spot)"><circle cy="-60" r="5"/><circle cx="-34" cy="-17" r="4"/><circle cx="34" cy="-17" r="4"/></g>
+    </>}
+    {name === 'thread' && <>
+      <path d="M-122-36v73" stroke-width="3"/>
+      {[-36,0,36].map((y,i) => <g transform={'translate(-122 '+ y +')'}>
+        <circle r="9" fill={i===1?'var(--spot)':'var(--paper)'}/>
+        <path d="M20-5h64m-64 10h42" stroke-width="4"/>
+      </g>)}
+      <path d="M-17 0h44m-10-10L27 0 17 10"/>
+      <path d="M55-46h72v104H55Z" fill={hatch}/>
+      <path d="M47-54h50l22 21v83H47Z" fill="var(--paper)"/>
+      <path d="M97-54v21h22" fill="var(--spot)"/>
+      <path d="M61-23h22m-22 10h22m-15-16-3 22m13-22-3 22" stroke="var(--spot)" stroke-width="3"/>
+      <path d="M62 7h42M62 18h42M62 29h26" stroke-width="3"/>
+    </>}
+    {name === 'search' && <>
+      {[-45,-27,-9,9,27,45].map((y,i) => <path d={'M-127 '+y+'h23m12 0h'+(35+i*6)+'m12 0h137'} stroke-dasharray="24 7 11 6 36 7" stroke-width="4" opacity=".52"/>)}
+      <path d="M54 21l50 39 9-12-52-38Z" fill={hatch}/>
+      <circle cx="20" cy="-10" r="51" fill="var(--paper)" stroke-width="6"/>
+      <rect x="-14" y="-25" width="68" height="30" rx="3" fill="var(--spot)" stroke="none"/>
+      <path d="M-3-10h13m10 0h22" stroke-width="5"/>
+    </>}
+    {name === 'audio' && <>
+      {bars.map(i => {
+        const h = 2+Math.abs(Math.cos(i*.51)*Math.cos(i*.16))*(60-Math.abs(i)*2);
+        return <path d={'M'+i*6+' '+(-h)+'v'+2*h} stroke-width="3.5" stroke={i<0?'var(--spot)':'currentColor'}/>;
+      })}
+    </>}
+    {name === 'agent' && <>
+      <path d="M-126 0h63L0-44 66 0 0 44-63 0H126M0-44v88"/>
+      <g fill="var(--paper)">
+        {[[0,-44],[0,44],[-63,0],[66,0],[-126,0],[126,0]].map(([x,y]) => <circle cx={x} cy={y} r="11"/>)}
+        <circle r="25" fill="var(--spot)"/>
+      </g>
+      <path d="m-11-7 7 7-7 7M2 7h10" stroke-width="3"/>
+    </>}
+    {name === 'drill' && <>
+      <path d="M-130-32h42l32 32-32 32h-42M-136 0h272M130-32H88L56 0l32 32h42"/>
+      {[12,-16,-44].map((y,i) => <g transform={'translate(0 '+y+')'}>
+        <path d="M-51 0v28a51 15 0 0 0 102 0V0" fill={i===1?'var(--spot)':'var(--paper)'}/>
+        <ellipse rx="51" ry="15" fill="var(--paper)"/>
+        <circle cx="-34" cy="24" r="3" fill="currentColor"/>
+      </g>)}
+    </>}
+    {name === 'send' && <>
+      <path d="M-154 30h44m16 0c52 0 45-60 12-36s13 92 77 43" stroke-dasharray="6 6"/>
+      <path d="M-51-6 114-56 49 58 6 24-19 48-12 10Z" fill="var(--paper)"/>
+      <path d="M-12 10 114-56 2 21-19 48Z" fill="var(--spot)"/>
+      <path d="M2 21 49 58 114-56Z" fill={hatch}/>
+    </>}
+  </svg>
+</div>
+
+<style>
+  div {
+    --paper: #f3f0e8;
+    --spot: #e8482b;
+    background: radial-gradient(circle, #28271d20 .75px, transparent 1px) center / 7px 7px, var(--paper);
+    border-radius: 10px;
+    overflow: hidden;
+  }
+  :global([data-theme=dark]) div {
+    --paper: #252628;
+    --spot: #ff765e;
+    background-image: radial-gradient(circle, #ffffff1a .75px, transparent 1px);
+  }
+  svg { display: block; width: 100%; height: clamp(148px,15vw,184px) }
+  @media (prefers-reduced-motion: no-preference) {
+    svg { transition: transform .3s ease }
+    :global(article:has(h2 a:hover)) svg { transform: scale(1.05) }
+  }
+</style>

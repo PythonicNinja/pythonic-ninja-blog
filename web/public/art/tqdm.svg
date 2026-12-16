@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 590 106">
+  <title>Terminal progress for a loop over 100 files</title>
+  <style>
+    text { font: 16px monospace; fill: #f5f3ed }
+    .start, .half, .done { opacity: 0 }
+    @media (prefers-reduced-motion: no-preference) {
+      .start { animation: start 4s steps(1) }
+      .half { animation: half 4s steps(1) }
+      .later { animation: later 4s steps(1) forwards }
+      .done { animation: done 4s steps(1) forwards }
+      @keyframes start { 0% { opacity: 1 } 25% { opacity: 0 } }
+      @keyframes half { 0% { opacity: 0 } 25% { opacity: 1 } 50% { opacity: 0 } }
+      @keyframes later { 0% { opacity: 0 } 50% { opacity: 1 } 75% { opacity: 0 } }
+      @keyframes done { 0% { opacity: 0 } 75%, 100% { opacity: 1 } }
+    }
+  </style>
+  <rect width="590" height="106" rx="8" fill="#24292e"/>
+  <text x="22" y="34"><tspan fill="#ff8068">$</tspan> python process.py</text>
+  <path d="M136 73h200" stroke="#525862" stroke-width="16"/>
+  <g stroke="#ff8068" stroke-width="16">
+    <g class="start"><path d="M136 73h50"/><text stroke="none" x="22" y="79">Files: 25%<tspan x="350">25/100 [00:01&lt;00:03]</tspan></text></g>
+    <g class="half"><path d="M136 73h100"/><text stroke="none" x="22" y="79">Files: 50%<tspan x="350">50/100 [00:02&lt;00:02]</tspan></text></g>
+    <g class="later"><path d="M136 73h150"/><text stroke="none" x="22" y="79">Files: 75%<tspan x="350">75/100 [00:03&lt;00:01]</tspan></text></g>
+    <g class="done"><path d="M136 73h200"/><text stroke="none" x="22" y="79">Files: 100%<tspan x="350">100/100 [00:04&lt;00:00]</tspan></text></g>
+  </g>
+</svg>

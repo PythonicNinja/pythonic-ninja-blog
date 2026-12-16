@@ -8,17 +8,12 @@ tags: ['disk usage', 'disk', 'linux', 'devops']
 
 # Problem 😱
 
-You run out of space!
-
-![I'm full](https://i.giphy.com/media/QvwMDYpAMUm6Q/giphy.webp) 
-
+Your disk is full. Which files and directories are taking up the most space?
 
 ---
 
 # Solution 🤓
 
-ncdu - ncurses disk usage
+Run `ncdu` (NCurses Disk Usage) in the directory you want to inspect. Use the arrow keys to explore the largest directories without leaving the terminal.
 
-Lets you easily track most used files without need to leave command line.
-
-[https://en.wikipedia.org/wiki/Ncdu](ncdu wiki)
+[ncdu on Wikipedia](https://en.wikipedia.org/wiki/Ncdu)

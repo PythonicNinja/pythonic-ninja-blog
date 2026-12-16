@@ -1,52 +1,29 @@
----
-const {raindropUri = 'https://vojtek-nowak.raindrop.page/food-for-thought-62612689/embed', fullyCollapsed = false} = Astro.props;
-
----
-<section class="food-for-thought" data-fully-collapsed={fullyCollapsed}>
-  <button
-    id="toggleButton"
-    class="btn"
-  ></button>
-  <iframe style="height: 0px;" allowfullscreen frameborder="0" title="Food for thought" src={raindropUri}></iframe>
-</section>
-
-<script>
-    const button = document.getElementById('toggleButton');
-    const iframe = document.querySelector('iframe');
-    const container = document.querySelector('.food-for-thought');
-    const fullyCollapsed = container.getAttribute('data-fully-collapsed') === 'true';
-    let expanded = false;
-
-    const handleVisibility = () => {
-        iframe.style.height = expanded ? '500px' : (fullyCollapsed ? '0px' : '53px');
-        iframe.style.border = expanded ? '1px solid' : (fullyCollapsed ? 'none' : '1px solid');
-        button.textContent = expanded ? '📫Hide food-for-thought' : '📭 Show food-for-thought: curated links worth your time';
-    }
-    handleVisibility();
-
-    button.addEventListener('click', () => {
-        expanded = !expanded;
-        handleVisibility();
-    });
-</script>
+<details class="reading-list">
+  <summary>
+    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true">
+      <path d="M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14"/>
+    </svg>
+    Food for thought
+    <svg class="chevron" width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="m3 6 5 5 5-5"/></svg>
+  </summary>
+  <a class="underline" href="https://vojtek-nowak.raindrop.page/food-for-thought-62612689" target="_blank" rel="noopener noreferrer">Open collection on Raindrop ↗</a>
+  <iframe loading="lazy" title="Food for thought" src="https://vojtek-nowak.raindrop.page/food-for-thought-62612689/embed"></iframe>
+</details>
 
 <style>
-  .food-for-thought {
+  summary {
     display: flex;
     align-items: center;
-    justify-content: center;
-    flex-direction: column;
+    gap: 8px;
+    width: fit-content;
+    min-height: 42px;
+    list-style: none;
+    color: var(--ink);
+    font-size: 15px;
   }
-
-  .food-for-thought #toggleButton {
-    margin-top: 1rem;
-    margin-bottom: 1rem;
-  }
-
-  .food-for-thought iframe {
-    width: 100%;
-    transition: height 0.3s ease-in-out;
-    border-radius: 20px;
-    border: 1px solid;
-  }
+  summary::-webkit-details-marker { display: none }
+  summary:hover, summary svg:first-child { color: var(--accent) }
+  details[open] .chevron { transform: rotate(180deg) }
+  a { display: block; width: fit-content; margin: 12px 0; font-size: 14px }
+  iframe { display: block; margin-top: 16px; background: white; border-radius: 8px }
 </style>

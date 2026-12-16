@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 180 120">
+  <defs>
+    <pattern id="lines" width="3" height="3" patternUnits="userSpaceOnUse" patternTransform="rotate(32)">
+      <path d="M0 0V3" stroke="#252622" stroke-width="1.4"/>
+    </pattern>
+    <pattern id="dots" width="5" height="5" patternUnits="userSpaceOnUse">
+      <circle cx="2" cy="2" r=".55" fill="#252622" opacity=".28"/>
+    </pattern>
+  </defs>
+  <rect width="180" height="120" fill="#f2efe7"/>
+  <rect width="180" height="120" fill="url(#dots)"/>
+  <g stroke="#252622" stroke-width="1.5" stroke-linejoin="round" fill="#f2efe7">
+    <circle cx="90" cy="60" r="21" fill="#e64729"/><ellipse cx="90" cy="60" rx="53" ry="17" fill="none" transform="rotate(0 90 60)"/><ellipse cx="90" cy="60" rx="53" ry="17" fill="none" transform="rotate(30 90 60)"/><ellipse cx="90" cy="60" rx="53" ry="17" fill="none" transform="rotate(60 90 60)"/><ellipse cx="90" cy="60" rx="53" ry="17" fill="none" transform="rotate(90 90 60)"/><ellipse cx="90" cy="60" rx="53" ry="17" fill="none" transform="rotate(120 90 60)"/><ellipse cx="90" cy="60" rx="53" ry="17" fill="none" transform="rotate(150 90 60)"/>
+  </g>
+</svg>

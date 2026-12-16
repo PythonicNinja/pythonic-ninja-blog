@@ -79,13 +79,10 @@ tunnels:
     addr: 8000
 ```
 
-it will start service:
+Start the named tunnel with this command.
 
-```ngrok start service```
+```bash
+ngrok start service
+```
 
-
-![magic](https://media.giphy.com/media/12NUbkX6p4xOO4/giphy.gif)
-
-### interested? links:
-
-[docs](https://ngrok.com/docs)
+[Read the ngrok documentation](https://ngrok.com/docs)

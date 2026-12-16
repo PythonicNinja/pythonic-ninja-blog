@@ -3,22 +3,11 @@ import BaseLayout from "../layouts/BaseLayout.astro";
 import FoodForThought from "../components/FoodForThought.astro";
 ---
 <BaseLayout title="About - Pythonic Ninja">
-  <h1 class="page-title">About</h1>
-  <p>Notes on engineering, AI, and practical craft. Built with Astro, deployed on Cloudflare Pages.</p>
-
-  <p>Hi, I'm Wojtek. I'm a software engineer and AI enthusiast.</p>
-
-  <pre>
-    💬 Ask me about anything
-    📫 How to reach me: mail@pythonic.ninja
-
-    Below I present my recent reads.
-    They can be useful food-for-thought.
-  </pre>
-
-  <ul>
-    <li><a class="underline text-right" href="/projects">🏗️&nbsp;some projects</a></li>
-  </ul>
-
-  <FoodForThought />
+  <div class="about">
+    <h1 class="page-title">About</h1>
+    <p>Hi, I’m Wojtek Nowak, a software engineer. I write about Python, AI, and the engineering decisions behind <a class="underline" href="/projects/">my projects</a>.</p>
+    <p>This blog runs on Astro and Cloudflare Pages.</p>
+    <p>Find me on <a class="underline" href="https://github.com/PythonicNinja">GitHub</a> or write to <a class="underline" href="mailto:mail@pythonic.ninja">mail@pythonic.ninja</a>.</p>
+    <FoodForThought />
+  </div>
 </BaseLayout>
