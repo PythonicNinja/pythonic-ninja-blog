@@ -318,7 +318,11 @@ mark { color: inherit; background: color-mix(in srgb, var(--accent) 22%, transpa
   fill: #161614 !important;
 }
 /* Dark mode: all text light (wrapper has data-theme=dark when rendered in dark mode) */
+.prose .mermaid-wrapper[data-theme="dark"] .cluster text,
+.prose .mermaid-wrapper[data-theme="dark"] .cluster tspan {
+  fill: #ece9e2 !important;
+}
 .prose .mermaid-wrapper[data-theme="dark"] foreignObject,
 .prose .mermaid-wrapper[data-theme="dark"] foreignObject * {
-  color: #161614 !important;
+  color: #ece9e2 !important;
 }

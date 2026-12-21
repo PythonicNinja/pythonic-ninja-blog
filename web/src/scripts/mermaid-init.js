@@ -42,8 +42,9 @@ function adaptCodeForTheme(code) {
   if (!isDarkMode()) return code;
   return code
     .replace(/classDef good fill:#284a4a[^\n]+/g, 'classDef good fill:#284a4a,stroke:#67665f,color:#ece9e2')
+    .replace(/classDef some fill:#e6dcc6[^\n]+/g, 'classDef some fill:#262a2e,stroke:#67665f,color:#ece9e2')
     .replace(/classDef state fill:#3d6b6b[^\n]+/g, 'classDef state fill:#3d6b6b,stroke:#67665f,color:#ece9e2')
-    .replace(/%%\{init:[^}]+\}%%/g, "%%{init: {'theme':'dark', 'themeVariables': { 'primaryColor':'#262a2e', 'primaryTextColor':'#ece9e2', 'primaryBorderColor':'#67665f', 'lineColor':'#a6a39e', 'secondaryColor':'#1a1d1f', 'tertiaryColor':'#262a2e', 'background':'#0f1113', 'mainBkg':'#1a1d1f', 'secondBkg':'#262a2e', 'border1':'#67665f', 'border2':'#a6a39e', 'arrowheadColor':'#a6a39e', 'fontFamily':'Inter, system-ui, sans-serif' }}}%%");
+    .replace(/%%\{init:[\s\S]*?\}%%/g, "%%{init: {'theme':'dark', 'themeVariables': { 'primaryColor':'#262a2e', 'primaryTextColor':'#ece9e2', 'primaryBorderColor':'#67665f', 'lineColor':'#a6a39e', 'secondaryColor':'#1a1d1f', 'tertiaryColor':'#262a2e', 'background':'#0f1113', 'mainBkg':'#1a1d1f', 'secondBkg':'#262a2e', 'border1':'#67665f', 'border2':'#a6a39e', 'arrowheadColor':'#a6a39e', 'fontFamily':'Inter, system-ui, sans-serif', 'xyChart': { 'plotColorPalette':'#5f9a9a', 'backgroundColor':'transparent' } }}}%%");
 }
 
 function renderMermaid() {

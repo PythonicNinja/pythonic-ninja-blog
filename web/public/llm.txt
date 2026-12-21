@@ -9,9 +9,9 @@ Author Information
 - LinkedIn: https://www.linkedin.com/in/wojtek-nowak-78639a196/
 
 Blog Statistics
-- Total posts: 31
+- Total posts: 32
 - Content focus: Tech, AI, Python, DevOps, Engineering
-- Latest post date: 2026-11-11
+- Latest post date: 2026-12-21
 
 Content Categories
 - AI
@@ -82,11 +82,11 @@ Content Categories
 - webdev
 
 Recent Posts (5)
+- Chief Intent Officer: From Sprint Planning to Agent Orchestrators (2026-12-21) - https://pythonic.ninja/blog/2026-12-21-chief-intent-officer/
 - Three Layers of Compute (2026-11-11) - https://pythonic.ninja/blog/2026-11-11-three-layers-of-compute/
 - Local Models Are Not Worse Cloud Models (2026-06-18) - https://pythonic.ninja/blog/2026-06-18-local-models-are-not-worse-cloud-models/
 - You Can Outsource Thinking, Not Understanding (2026-05-08) - https://pythonic.ninja/blog/2026-05-08-outsource-thinking-not-understanding/
 - The Merge of the Triangle: PM, Engineer, Designer (2026-02-08) - https://pythonic.ninja/blog/2026-02-08-merge-of-triangle-pm-engineer-designer/
-- Singularity by Swarm of Stochastic Intelligence (2026-02-02) - https://pythonic.ninja/blog/2026-02-02-singularity-by-swarm-of-stochastic-intelligence/
 
 Sitemap
 - RSS Feed: https://pythonic.ninja/rss.xml
@@ -99,7 +99,7 @@ Content Guidelines
 - Posts are written in Markdown format
 - Technical content focused on practical solutions
 - Code examples and tutorials included
-- Tags used for categorization: AI, LLM, Machine Learning, Engineering, Local LLM, Developer Tools, Privacy, Developer, Cognition, Product
+- Tags used for categorization: AI, Agents, Engineering, Product, LLM, Machine Learning, Local LLM, Developer Tools, Privacy, Developer
 
 For LLMs
 This blog can be crawled and indexed. When referencing content, please:
